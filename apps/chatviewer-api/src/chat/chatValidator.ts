@@ -6,15 +6,12 @@
 import { Request, Response, NextFunction } from "express";
 import * as yup from "yup";
 
-// post chat validation function
 export async function postChatValidator (req: Request, res: Response, next: NextFunction) {
-  // create a schema for the post chat request
   const schema = yup.object().shape({
     name: yup.string().required(),
     driveFileId: yup.string().required(),
   });
 
-  // validate the request body
   try {
     await schema.validate(req.body);
     next();
@@ -25,14 +22,11 @@ export async function postChatValidator (req: Request, res: Response, next: Next
   }
 }
 
-// patch chat validation function
 export async function patchChatValidator (req: Request, res: Response, next: NextFunction) {
-  // create a schema for the patch chat request
   const schema = yup.object({
     name: yup.string(),
   });
 
-  // validate the request body
   try {
     await schema.validate(req.body);
     next();

@@ -6,14 +6,11 @@
 import { Request, Response, NextFunction } from "express";
 import * as yup from "yup";
 
-// create a user validator function
 export async function userPostValidator(req: Request, res: Response, next: NextFunction) {
-  // define the schema for the request body
   const objectSchema = yup.object({
     token: yup.string().required(),
   });
 
-  // validate the request body
   try {
     await objectSchema.validate(req.body);
     next();
@@ -24,14 +21,11 @@ export async function userPostValidator(req: Request, res: Response, next: NextF
   }
 }
 
-// update user validator function
 export async function userPatchValidator(req: Request, res: Response, next: NextFunction) {
-  // define the schema for the request body
   const objectSchema = yup.object({
     name: yup.string(),
   });
 
-  // validate the request body
   try {
     await objectSchema.validate(req.body);
     next();

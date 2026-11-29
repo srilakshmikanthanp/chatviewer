@@ -14,10 +14,8 @@ import { postChatValidator, patchChatValidator } from './chatValidator';
 import { authenticator } from '../middlewares';
 import { Router } from 'express';
 
-// Create a new router for the chat API
 const router = Router({ mergeParams: true });
 
-// post a new chat
 router.post(
   '/',
 
@@ -26,7 +24,6 @@ router.post(
   postChatController
 );
 
-// delete a chat by id
 router.delete(
   '/:chat_id',
 
@@ -34,7 +31,6 @@ router.delete(
   deleteChatByIdController
 );
 
-// get all chats
 router.get(
   '/',
 
@@ -42,7 +38,6 @@ router.get(
   getAllChatsController
 );
 
-// get a chat by id
 router.get(
   '/:chat_id',
 
@@ -50,7 +45,6 @@ router.get(
   getChatByIdController
 );
 
-// patch a chat by id
 router.patch(
   '/:chat_id',
 
@@ -59,5 +53,4 @@ router.patch(
   patchChatByIdController
 );
 
-// export router
 export default router;

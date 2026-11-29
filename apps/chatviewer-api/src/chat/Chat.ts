@@ -6,7 +6,6 @@
 import { DataTypes, Model, InferAttributes, InferCreationAttributes, CreationOptional } from "sequelize";
 import { sequelize } from "../database";
 
-// Model Class for Chat manipulation
 class Chat extends Model<InferAttributes<Chat>, InferCreationAttributes<Chat>> {
   declare chatId: CreationOptional<number>;
   declare userId: CreationOptional<number>;
@@ -16,7 +15,6 @@ class Chat extends Model<InferAttributes<Chat>, InferCreationAttributes<Chat>> {
   declare updatedAt: CreationOptional<Date>;
 }
 
-// Initialize the Chat model
 Chat.init({
   chatId: {
     type: DataTypes.INTEGER,
@@ -48,5 +46,4 @@ Chat.init({
   timestamps: true,
 });
 
-// export the Chat model
 export default Chat;
