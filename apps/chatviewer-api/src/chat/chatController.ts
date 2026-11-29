@@ -4,10 +4,8 @@
 // https://opensource.org/licenses/MIT
 
 import { Request, Response } from 'express';
-import { sequelize } from '../database';
 import User from '../user/User';
 import Chat from './Chat';
-import { QueryTypes } from 'sequelize';
 
 // post chat controller function
 export async function postChatController(req: Request, res: Response) {
@@ -83,39 +81,26 @@ export async function getAllChatsController(req: Request, res: Response) {
     });
   }
 
-  // query string
-  let ChatQuery = `
-    SELECT "chatId", "userId", "name", "driveFileId", "createdAt", "updatedAt"
-    FROM "${Chat.tableName}" WHERE "userId" = ?
-  `;
+  // build order clause
+  const order: [string, string][] = [];
 
-  // if has short by then add it to the query string
-  if (sortBy) {
-    ChatQuery += ` ORDER BY "${sortBy == "updatedAt" ? sortBy  + " DESC" : sortBy}" `;
+  if (sortBy === 'updatedAt') {
+    order.push([sortBy, 'DESC']);
+  } else {
+    order.push([sortBy, 'ASC']);
   }
 
-  // if per_page is present and page is present
-  if (perPage && page) {
-    ChatQuery += ` LIMIT ${perPage} OFFSET ${perPage * (page - 1)}`;
-  }
-
-  // get chats with raw query
-  const results = (await sequelize.query(ChatQuery, {
-    type: QueryTypes.SELECT,
-    replacements: [userID]
-  })) as [
-    {
-      chatId: number;
-      userId: number;
-      name: string;
-      driveFileId: string;
-      createdAt: Date;
-      updatedAt: Date;
-    }
-  ];
+  // get chats with ORM
+  const { count, rows } = await Chat.findAndCountAll({
+    where: { userId: userID },
+    order: order,
+    limit: perPage,
+    offset: perPage * (page - 1),
+    attributes: ['chatId', 'userId', 'name', 'driveFileId', 'createdAt', 'updatedAt']
+  });
 
   // format response
-  const chats = results.map((chat) => {
+  const chats = rows.map((chat) => {
     return {
       chatId: chat.chatId,
       userId: chat.userId,
@@ -126,24 +111,10 @@ export async function getAllChatsController(req: Request, res: Response) {
     };
   });
 
-  // query to count the total number of chats
-  const countQuery = `SELECT COUNT(*) as total FROM "${Chat.tableName}" WHERE "userId" = ?`;
-
-  // get the total number of chats
-  const total = +(
-    (await sequelize.query(countQuery, {
-      type: QueryTypes.SELECT,
-      replacements: [userID],
-      plain: true
-    })) as {
-      total: number;
-    }
-  ).total;
-
   // construct the link header
   if (perPage && page) {
     const topMostUrl  =   `${req.protocol}://${req.get('host')}${req.originalUrl}`;
-    const totalPages  =   Math.ceil(total / perPage);
+    const totalPages  =   Math.ceil(count / perPage);
     const links       =   [];
 
     if (page > 1) {
